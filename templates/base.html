@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SOW Academy{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #0d47a1;
+            --accent: #ffd600;
+            --light: #e8eaf6;
+            --success: #2e7d32;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f6fa; }
+
+        /* NAVBAR */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+            padding: 12px 0;
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white !important;
+            letter-spacing: 1px;
+        }
+        .navbar-brand span { color: var(--accent); }
+        .nav-link { color: rgba(255,255,255,0.9) !important; font-weight: 500; transition: 0.3s; }
+        .nav-link:hover { color: var(--accent) !important; }
+        .btn-accent {
+            background: var(--accent);
+            color: var(--primary);
+            font-weight: 700;
+            border: none;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: 0.3s;
+        }
+        .btn-accent:hover { background: #ffca28; transform: translateY(-2px); }
+
+        /* CARDS */
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 15px 20px;
+            font-weight: 700;
+        }
+
+        /* BADGES */
+        .badge-matiere {
+            background: var(--accent);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        .badge-niveau {
+            background: var(--light);
+            color: var(--primary);
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.78rem;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 20px;
+            position: sticky;
+            top: 20px;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            color: #333;
+            text-decoration: none;
+            margin-bottom: 5px;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: var(--light);
+            color: var(--primary);
+        }
+        .sidebar-link i { width: 20px; color: var(--primary); }
+
+        .hero {
+            background-image: 
+                linear-gradient(rgba(26,35,126,0.40), rgba(13,71,161,0.55)),
+                url('/static/images/prof_sow.jpg');
+            background-size: 50%;
+            background-position: right center;
+            background-repeat: no-repeat;
+            background-color: #1a237e;
+            color: white;
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+}
+
+        /* PROGRESS */
+        .progress { border-radius: 10px; height: 10px; }
+        .progress-bar { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+        /* ALERTS */
+        .alert { border: none; border-radius: 10px; font-weight: 500; }
+
+        /* FOOTER */
+        footer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 60px;
+        }
+
+        /* FORMS */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 10px 15px;
+            transition: 0.3s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,35,126,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(26,35,126,0.3); }
+
+        /* STAT CARDS */
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .stat-card .number { font-size: 2.5rem; font-weight: 800; color: var(--primary); }
+        .stat-card .label { color: #666; font-size: 0.9rem; }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.5rem;
+        }
+        .footer-link:hover {
+    color: var(--accent) !important;
+    transform: translateX(4px);
+    display: inline-block;
+    transition: all 0.2s ease;
+}
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'accueil' %}">
+            <i class="fas fa-graduation-cap me-2"></i>SOW <span>Academy</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'accueil' %}"><i class="fas fa-home me-1"></i>Accueil</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'liste_cours' %}"><i class="fas fa-book me-1"></i>Cours</a></li>
+                {% if user.is_authenticated %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+{% if user.role == 'etudiant' %}
+<li class="nav-item">
+    <a href="{% url 'mes_notifications' %}" class="nav-link position-relative">
+        <i class="fas fa-bell"></i>
+        {% if notifications_non_lues > 0 %}
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              style="font-size:0.6rem">
+            {{ notifications_non_lues }}
+        </span>
+        {% endif %}
+    </a>
+</li>
+{% endif %}
+
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                        {% if user.photo %}
+                        <img src="{{ user.photo.url }}" 
+                             width="32" height="32" 
+                             class="rounded-circle" 
+                             style="object-fit:cover; border:2px solid var(--accent)">
+                        {% else %}
+                        <i class="fas fa-user-circle me-1"></i>
+                        {% endif %}
+                        {{ user.get_full_name|default:user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'profil' %}"><i class="fas fa-user me-2"></i>Mon Profil</a></li>
+                        {% if user.role == 'professeur' %}
+                        <li><a class="dropdown-item" href="{% url 'dashboard_prof' %}"><i class="fas fa-chalkboard-teacher me-2"></i>Espace Prof</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'deconnexion' %}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item me-2"><a class="nav-link" href="{% url 'connexion' %}">Connexion</a></li>
+                <li class="nav-item"><a class="btn btn-accent" href="{% url 'inscription' %}">S'inscrire</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- CONTENU -->
+{% block content %}{% endblock %}
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <h5 class="fw-bold"><i class="fas fa-graduation-cap me-2"></i>SOW Academy</h5>
+                <p class="text-white-50">Plateforme de cours en ligne de Maths et Sciences-Physiques.</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h6 class="fw-bold">Contact Professeur</h6>
+                <a href="tel:+221771023399" class="text-white-50 text-decoration-none d-block mb-2 footer-link">
+                    <i class="fas fa-phone me-2"></i>+221 77 102 33 99
+                </a>
+                <a href="https://mail.google.com/mail/?view=cm&to=Sowaliou2504@gmail.com" 
+                    target="_blank" 
+                    class="text-white-50 text-decoration-none d-block mb-2 footer-link">
+                        <i class="fas fa-envelope me-2"></i>Sowaliou2504@gmail.com
+                    </a>
+                <a href="https://wa.me/221771023399" target="_blank" class="text-white-50 text-decoration-none d-block footer-link">
+                    <i class="fab fa-whatsapp me-2"></i>WhatsApp
+                </a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h6 class="fw-bold">Niveaux</h6>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <a href="{% url 'liste_cours' %}?niveau=4eme" class="text-white-50 text-decoration-none footer-link">4ème</a> •
+                    <a href="{% url 'liste_cours' %}?niveau=3eme" class="text-white-50 text-decoration-none footer-link">3ème</a> •
+                    <a href="{% url 'liste_cours' %}?niveau=2nde_s" class="text-white-50 text-decoration-none footer-link">2nde S</a> •
+                    <a href="{% url 'liste_cours' %}?niveau=1ere_s" class="text-white-50 text-decoration-none footer-link">1ère S</a> •
+                    <a href="{% url 'liste_cours' %}?niveau=terminale_s" class="text-white-50 text-decoration-none footer-link">Terminale S</a>
+                </div>
+                <p class="text-white-50">6 000 FCFA / Matière / Année scolaire</p>
+            </div>
+        </div>
+        <hr style="border-color:rgba(255,255,255,0.2)">
+        <p class="text-center text-white-50 mb-0">© 2024 SOW Academy — Tous droits réservés</p>
+    </div>
+</footer>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

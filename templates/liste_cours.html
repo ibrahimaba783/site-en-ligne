@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Cours — SOW Academy{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4" style="color:var(--primary)"><i class="fas fa-book me-2"></i>Tous les cours</h2>
+
+    <!-- FILTRES -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Matière</label>
+                    <select name="matiere" class="form-select">
+                        <option value="">Toutes les matières</option>
+                        {% for m in matieres %}
+                        <option value="{{ m.id }}" {% if request.GET.matiere == m.id|stringformat:"s" %}selected{% endif %}>{{ m.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Niveau</label>
+                    <select name="niveau" class="form-select">
+                        <option value="">Tous les niveaux</option>
+                        {% for val, label in niveau_choices %}
+                        <option value="{{ val }}" {% if request.GET.niveau == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-2"></i>Filtrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- LISTE -->
+    <div class="row g-4">
+        {% for c in cours %}
+        <div class="col-md-4">
+            <div class="card h-100 position-relative">
+                {% if c.id in cours_nouveaux_ids %}
+                <span class="badge bg-danger position-absolute"
+                      style="top:12px;right:12px;font-size:0.75rem;z-index:1">
+                    🆕 Nouveau
+                </span>
+                {% endif %}
+                <div class="card-body p-4">
+                    <div class="d-flex gap-2 mb-3">
+                        <span class="badge-matiere">{{ c.matiere.nom }}</span>
+                        <span class="badge-niveau">{{ c.get_niveau_display }}</span>
+                    </div>
+                    <h5 class="fw-bold">{{ c.titre }}</h5>
+                    <p class="text-muted small">{{ c.description|truncatechars:100 }}</p>
+                    <div class="d-flex align-items-center text-muted small">
+                        <i class="fas fa-list me-2"></i>{{ c.lecons.count }} leçon(s)
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 p-4 pt-0">
+                    <a href="{% url 'detail_cours' c.id %}" class="btn btn-primary w-100">
+                        <i class="fas fa-eye me-2"></i>Voir le cours
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <p class="text-muted">Aucun cours disponible pour le moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

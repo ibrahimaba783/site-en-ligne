@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Message Groupé{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-bullhorn me-2"></i>Envoyer un message groupé
+                </div>
+                <div class="card-body p-4">
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- Cible -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-users me-2" style="color:var(--primary)"></i>
+                                Envoyer à
+                            </label>
+                            <select name="cible" class="form-select">
+                                <option value="tous">👥 Tous les étudiants</option>
+                                <option value="abonnes">✅ Étudiants abonnés seulement</option>
+                                <option value="maths">📐 Abonnés Mathématiques</option>
+                                <option value="physique">⚗️ Abonnés Sciences-Physiques</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-tag me-2" style="color:var(--primary)"></i>
+                                Sujet
+                            </label>
+                            <input type="text" name="sujet" class="form-control"
+                                   placeholder="Ex: Nouveau cours disponible !"
+                                   required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-comment me-2" style="color:var(--primary)"></i>
+                                Message
+                            </label>
+                            <textarea name="message" class="form-control" rows="6"
+                                      placeholder="Écris ton message ici..."
+                                      required></textarea>
+                        </div>
+
+                        <!-- Messages rapides -->
+                        <div class="mb-4">
+                            <small class="text-muted fw-bold">Messages rapides :</small>
+                            <div class="d-flex gap-2 flex-wrap mt-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        onclick="remplir('📚 Nouveau cours disponible !',
+                                        'Bonjour à tous ! Un nouveau cours vient d\'être publié sur SOW Academy. Connectez-vous pour y accéder !')">
+                                    📚 Nouveau cours
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        onclick="remplir('💰 Rappel de paiement',
+                                        'Bonjour, nous vous rappelons que le renouvellement de votre abonnement est nécessaire pour continuer à accéder aux cours. Montant : 6 000 FCFA.')">
+                                    💰 Rappel paiement
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        onclick="remplir('📝 Nouveaux exercices disponibles !',
+                                        'Bonjour ! De nouveaux exercices ont été ajoutés. Connectez-vous pour les faire et améliorer vos résultats !')">
+                                    📝 Nouveaux exercices
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        onclick="remplir('🎉 Bonne continuation !',
+                                        'Bonjour à tous ! Merci de votre confiance. Continuez vos efforts, vous êtes sur la bonne voie !')">
+                                    🎉 Encouragement
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100 py-2">
+                                <i class="fas fa-paper-plane me-2"></i>Envoyer à tous
+                            </button>
+                            <a href="{% url 'gestion_etudiants' %}"
+                               class="btn btn-outline-secondary w-100 py-2">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function remplir(sujet, message) {
+    document.querySelector('input[name="sujet"]').value = sujet;
+    document.querySelector('textarea[name="message"]').value = message;
+}
+</script>
+{% endblock %}

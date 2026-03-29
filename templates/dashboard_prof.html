@@ -1,0 +1,497 @@
+{% extends 'base.html' %}
+{% block title %}Espace Professeur{% endblock %}
+
+{% block extra_css %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --navy: #0f1f5c;
+    --navy-light: #1a2f7a;
+    --gold: #f5a623;
+    --gold-hover: #e09510;
+    --sky: #e8eef8;
+    --muted: #6b7a99;
+    --border: #dce4f0;
+    --red-soft: #fff0f1;
+    --red: #e63946;
+    --green: #2ec4b6;
+    --purple: #667eea;
+    --radius: 14px;
+  }
+
+  body { font-family: 'DM Sans', sans-serif; background: #f0f4fb; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(15,31,92,0.08);
+    border: 1px solid var(--border);
+    position: sticky;
+    top: 20px;
+  }
+
+  .sidebar-profile {
+    padding: 28px 20px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-profile img {
+    width: 80px; height: 80px;
+    border-radius: 50%; object-fit: cover;
+    border: 3px solid var(--navy);
+    margin-bottom: 10px;
+  }
+
+  .sidebar-avatar-placeholder {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--sky);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 30px; color: var(--navy);
+  }
+
+  .sidebar-profile h6 {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700; font-size: 15px;
+    color: var(--navy); margin-bottom: 2px;
+  }
+
+  .sidebar-profile small { color: var(--muted); font-size: 12px; }
+
+  .sidebar-nav { padding: 10px 12px 20px; }
+
+  .sidebar-section-label {
+    font-size: 10px; font-weight: 600;
+    color: rgba(0,0,0,0.25);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 14px 10px 6px;
+  }
+
+  .sidebar-link {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-radius: 10px;
+    color: var(--navy);
+    text-decoration: none; font-size: 14px; font-weight: 400;
+    transition: all 0.2s; margin-bottom: 2px;
+  }
+
+  .sidebar-link i {
+    font-size: 16px; color: var(--navy);
+    width: 20px; text-align: center;
+    flex-shrink: 0;
+  }
+
+  .sidebar-link:hover { background: var(--sky); color: var(--navy); }
+
+  .sidebar-link.active {
+    background: var(--sky); color: var(--navy); font-weight: 600;
+  }
+
+  .sidebar-link.active i { color: var(--navy); }
+
+  /* ── PAGE TITLE ── */
+  .page-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 22px; font-weight: 700; color: var(--navy);
+    margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+  }
+
+  /* ── STAT CARDS ── */
+  .stat-card {
+    background: #fff; border-radius: var(--radius);
+    padding: 22px 20px; border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(15,31,92,0.06);
+    display: flex; align-items: center; gap: 16px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .stat-card.s1::before { background: var(--gold); }
+  .stat-card.s2::before { background: var(--green); }
+  .stat-card.s3::before { background: var(--purple); }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(15,31,92,0.12); }
+
+  .stat-icon-wrap {
+    width: 50px; height: 50px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+
+  .stat-icon-wrap.gold  { background: #fff8ec; color: var(--gold); }
+  .stat-icon-wrap.green { background: #e8faf8; color: var(--green); }
+  .stat-icon-wrap.blue  { background: #f0f0ff; color: var(--purple); }
+
+  .stat-value {
+    font-family: 'Sora', sans-serif;
+    font-size: 30px; font-weight: 700; color: var(--navy); line-height: 1;
+  }
+
+  .stat-label { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+  /* ── SECTION CARD ── */
+  .section-card {
+    background: #fff; border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(15,31,92,0.06);
+    overflow: hidden; margin-bottom: 24px;
+  }
+
+  .section-header {
+    background: var(--navy); padding: 16px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .section-header-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 15px; font-weight: 600; color: #fff;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .section-header-title i {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-gold {
+    background: var(--gold); color: #fff; border: none;
+    padding: 9px 18px; border-radius: 9px;
+    font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(245,166,35,0.3);
+    text-decoration: none; cursor: pointer;
+  }
+  .btn-gold:hover { background: var(--gold-hover); transform: translateY(-1px); color: #fff; }
+
+  .btn-view {
+    background: var(--sky); color: var(--navy);
+    border: 1.5px solid var(--border);
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .btn-view:hover { background: #d4e2f5; color: var(--navy); }
+
+  .btn-lesson {
+    background: var(--navy); color: #fff; border: none;
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.2s;
+    box-shadow: 0 3px 10px rgba(15,31,92,0.18);
+  }
+  .btn-lesson:hover { background: var(--navy-light); color: #fff; }
+
+  .btn-edit {
+    background: var(--gold); color: #fff; border: none;
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.2s;
+    box-shadow: 0 3px 10px rgba(245,166,35,0.25);
+  }
+  .btn-edit:hover { background: var(--gold-hover); color: #fff; }
+
+  .btn-del {
+    background: var(--red-soft); color: var(--red);
+    border: 1.5px solid #ffd6d9;
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .btn-del:hover { background: #ffe0e2; color: var(--red); }
+
+  /* ── COURSE ROW ── */
+  .course-row {
+    padding: 18px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .course-row:last-child { border-bottom: none; }
+  .course-left { display: flex; flex-direction: column; gap: 5px; }
+  .course-top-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .badge-matiere {
+    background: var(--gold); color: #fff;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11.5px; font-family: 'Sora', sans-serif;
+    font-weight: 600; display: inline-block;
+  }
+
+  .badge-niveau {
+    background: var(--sky); color: var(--navy);
+    border: 1.5px solid var(--border);
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11.5px; font-weight: 500;
+    display: inline-block; margin-left: 6px;
+  }
+
+  .course-title-text {
+    font-family: 'Sora', sans-serif;
+    font-weight: 600; font-size: 14.5px; color: var(--navy);
+  }
+
+  .course-meta-text {
+    font-size: 12px; color: var(--muted);
+    margin-top: 5px; display: block;
+  }
+
+  .course-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* ── STUDENT ROW ── */
+  .student-row {
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .student-row:last-child { border-bottom: none; }
+
+  .student-avatar-img {
+    width: 44px; height: 44px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--border);
+  }
+
+  .student-avatar-init {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Sora', sans-serif; font-weight: 700;
+    font-size: 16px; color: #fff; flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(102,126,234,0.3);
+  }
+
+  .student-name {
+    font-family: 'Sora', sans-serif;
+    font-weight: 600; font-size: 14.5px; color: var(--navy);
+  }
+
+  .student-level { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .student-contact { text-align: right; }
+  .student-contact small {
+    font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+    justify-content: flex-end; margin-bottom: 3px;
+  }
+
+  .badge-sub {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; margin-top: 2px; margin-left: 3px;
+    background: #e8faf8; color: var(--green); border: 1.5px solid var(--green);
+  }
+
+  .badge-count {
+    background: var(--gold); color: #fff;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 700; font-family: 'Sora', sans-serif;
+  }
+
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+  .empty-state i { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.3; }
+  .empty-state p { font-size: 14px; margin-bottom: 16px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+
+    <!-- SIDEBAR -->
+    <div class="col-md-3 mb-4">
+      <div class="sidebar">
+        <div class="sidebar-profile">
+          {% if user.photo %}
+            <img src="{{ user.photo.url }}" alt="Photo profil">
+          {% else %}
+            <div class="sidebar-avatar-placeholder">
+              <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+          {% endif %}
+          <h6>{{ user.get_full_name|default:user.username }}</h6>
+          <small>Professeur</small>
+        </div>
+        <div class="sidebar-nav">
+          <div class="sidebar-section-label">Principal</div>
+          <a href="{% url 'dashboard_prof' %}" class="sidebar-link active">
+            <i class="fas fa-home"></i> Tableau de bord
+          </a>
+          <a href="{% url 'creer_cours' %}" class="sidebar-link">
+            <i class="fas fa-plus-circle"></i> Créer un cours
+          </a>
+          <a href="{% url 'liste_cours' %}" class="sidebar-link">
+            <i class="fas fa-book"></i> Voir les cours
+          </a>
+          <div class="sidebar-section-label">Gestion</div>
+          <a href="{% url 'gestion_etudiants' %}" class="sidebar-link">
+            <i class="fas fa-users"></i> Gérer les étudiants
+          </a>
+          <a href="{% url 'evaluation' %}" class="sidebar-link">
+            <i class="fas fa-chart-bar"></i> Évaluation
+          </a>
+          <a href="{% url 'message_groupe' %}" class="sidebar-link">
+            <i class="fas fa-bullhorn"></i> Message groupé
+          </a>
+          <a href="{% url 'liste_examens' %}" class="sidebar-link">
+            <i class="fas fa-file-alt"></i> Examens blancs
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="col-md-9">
+
+      <div class="page-title">
+        <i class="fas fa-chalkboard-teacher" style="color:var(--gold)"></i>
+        Espace Professeur
+      </div>
+
+      <!-- STATS -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="stat-card s1">
+            <div class="stat-icon-wrap gold"><i class="fas fa-book"></i></div>
+            <div>
+              <div class="stat-value">{{ cours.count }}</div>
+              <div class="stat-label">Cours créés</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card s2">
+            <div class="stat-icon-wrap green"><i class="fas fa-users"></i></div>
+            <div>
+              <div class="stat-value">{{ etudiants.count }}</div>
+              <div class="stat-label">Étudiants inscrits</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card s3">
+            <div class="stat-icon-wrap blue"><i class="fas fa-credit-card"></i></div>
+            <div>
+              <div class="stat-value">{{ abonnements.count }}</div>
+              <div class="stat-label">Abonnements payés</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MES COURS -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-header-title">
+            <i class="fas fa-book"></i> Mes Cours
+          </div>
+          <a href="{% url 'creer_cours' %}" class="btn-gold">
+            <i class="fas fa-plus"></i> Nouveau cours
+          </a>
+        </div>
+
+        {% for c in cours %}
+        <div class="course-row">
+          <div class="course-left">
+            <div class="course-top-line">
+              <span class="badge-matiere">{{ c.matiere.nom }}</span>
+              <span class="course-title-text">{{ c.titre }}</span>
+              <span class="badge-niveau">{{ c.get_niveau_display }}</span>
+            </div>
+            <span class="course-meta-text">
+              <i class="fas fa-file-alt me-1"></i>{{ c.lecons.count }} leçon{{ c.lecons.count|pluralize }}
+            </span>
+          </div>
+          <div class="course-actions">
+            <a href="{% url 'detail_cours' c.id %}" class="btn-view">
+              <i class="fas fa-eye"></i> Voir
+            </a>
+            <a href="{% url 'creer_lecon' c.id %}" class="btn-lesson">
+              <i class="fas fa-plus"></i> Leçon
+            </a>
+            <a href="{% url 'modifier_cours' c.id %}" class="btn-edit">
+              <i class="fas fa-edit"></i> Modifier
+            </a>
+            <a href="{% url 'supprimer_cours' c.id %}" class="btn-del">
+              <i class="fas fa-trash"></i> Supprimer
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <i class="fas fa-book d-block"></i>
+          <p>Aucun cours créé pour le moment.</p>
+          <a href="{% url 'creer_cours' %}" class="btn-gold">Créer mon premier cours</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- ÉTUDIANTS -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-header-title">
+            <i class="fas fa-users"></i> Étudiants inscrits
+          </div>
+          <span class="badge-count">{{ etudiants.count }} étudiant(s)</span>
+        </div>
+
+        {% for etudiant in etudiants %}
+        <div class="student-row">
+          <div class="d-flex align-items-center gap-3">
+            {% if etudiant.photo %}
+              <img src="{{ etudiant.photo.url }}" class="student-avatar-img" alt="">
+            {% else %}
+              <div class="student-avatar-init">
+                {{ etudiant.get_full_name|default:etudiant.username|slice:":1"|upper }}
+              </div>
+            {% endif %}
+            <div>
+              <div class="student-name">{{ etudiant.get_full_name|default:etudiant.username }}</div>
+              <div class="student-level">
+                <i class="fas fa-graduation-cap me-1"></i>
+                {{ etudiant.get_niveau_display|default:"Niveau non défini" }}
+              </div>
+            </div>
+          </div>
+          <div class="student-contact">
+            <small><i class="fas fa-envelope"></i>{{ etudiant.email }}</small>
+            <small><i class="fas fa-phone"></i>{{ etudiant.telephone|default:"Non renseigné" }}</small>
+            <div class="mt-1">
+              {% for ab in abonnements %}
+                {% if ab.etudiant.id == etudiant.id %}
+                  <span class="badge-sub">✔ {{ ab.matiere.nom }}</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <i class="fas fa-users d-block"></i>
+          <p>Aucun étudiant inscrit pour le moment.</p>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

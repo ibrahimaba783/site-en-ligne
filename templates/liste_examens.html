@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Examens Blancs{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold" style="color:var(--primary)">
+            <i class="fas fa-file-alt me-2"></i>Examens Blancs
+        </h3>
+        {% if user.role == 'professeur' %}
+        <a href="{% url 'creer_examen' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Créer un examen
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% for examen in examens %}
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge-matiere">{{ examen.matiere.nom }}</span>
+                        <span class="badge-niveau">{{ examen.get_niveau_display }}</span>
+                    </div>
+                    <h5 class="fw-bold mt-3">{{ examen.titre }}</h5>
+                    <p class="text-muted small">
+                        <i class="fas fa-clock me-1"></i>{{ examen.duree_minutes }} minutes —
+                        <i class="fas fa-question-circle me-1"></i>{{ examen.questions.count }} questions
+                    </p>
+                    {% if examen.actif %}
+                    <span class="badge bg-success">🟢 Actif</span>
+                    {% else %}
+                    <span class="badge bg-secondary">⚫ Inactif</span>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-0 p-4 pt-0">
+                    {% if user.role == 'professeur' %}
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="{% url 'ajouter_questions_examen' examen.id %}"
+                           class="btn btn-warning btn-sm w-100">
+                            <i class="fas fa-edit me-1"></i>Modifier
+                        </a>
+                        <a href="{% url 'resultat_examen' examen.id %}"
+                           class="btn btn-info btn-sm w-100 text-white">
+                            <i class="fas fa-chart-bar me-1"></i>Résultats
+                        </a>
+                        <a href="{% url 'supprimer_examen' examen.id %}"
+                           class="btn btn-danger btn-sm w-100"
+                           onclick="return confirm('⚠️ Supprimer cet examen et toutes ses questions ?')">
+                            <i class="fas fa-trash me-1"></i>Supprimer
+                        </a>
+                    </div>
+                    {% else %}
+                    {% if examen.est_disponible %}
+                    <a href="{% url 'passer_examen' examen.id %}"
+                       class="btn btn-primary w-100">
+                        <i class="fas fa-play me-2"></i>Commencer l'examen
+                    </a>
+                    {% else %}
+                    <button class="btn btn-secondary w-100" disabled>
+                        <i class="fas fa-lock me-2"></i>Non disponible
+                    </button>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+            <p class="text-muted">Aucun examen disponible pour le moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des Étudiants{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="sidebar">
+                {% if user.photo %}
+                <div class="text-center mb-3">
+                    <img src="{{ user.photo.url }}" class="rounded-circle mb-2"
+                         width="80" height="80" style="object-fit:cover;border:3px solid var(--primary)">
+                    <h6 class="fw-bold mb-0">M. ALIOU SOW</h6>
+                    <small class="text-muted">Professeur</small>
+                </div>
+                <hr>
+                {% endif %}
+                <a href="{% url 'dashboard_prof' %}" class="sidebar-link">
+                    <i class="fas fa-home me-2"></i>Tableau de bord
+                </a>
+                <a href="{% url 'creer_cours' %}" class="sidebar-link">
+                    <i class="fas fa-plus-circle me-2"></i>Créer un cours
+                </a>
+                <a href="{% url 'liste_cours' %}" class="sidebar-link">
+                    <i class="fas fa-book me-2"></i>Voir les cours
+                </a>
+                <a href="{% url 'gestion_etudiants' %}" class="sidebar-link active">
+                    <i class="fas fa-users me-2"></i>Gérer les étudiants
+                </a>
+                <a href="{% url 'evaluation' %}" class="sidebar-link">
+                    <i class="fas fa-chart-bar me-2"></i>Évaluation
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <h3 class="fw-bold mb-4" style="color:var(--primary)">
+                <i class="fas fa-users me-2"></i>Gestion des Étudiants
+            </h3>
+
+            <!-- STATS -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="number" style="color:var(--primary)">{{ total }}</div>
+                        <div class="label">Total</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="number text-success">{{ payes }}</div>
+                        <div class="label">À jour</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="number text-warning">{{ en_attente }}</div>
+                        <div class="label">En attente</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="number text-danger">{{ bloques }}</div>
+                        <div class="label">Bloqués</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FILTRES -->
+            <div class="card mb-4">
+                <div class="card-body p-3">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="?filtre=tous"
+                           class="btn btn-sm {% if filtre == 'tous' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                            Tous ({{ total }})
+                        </a>
+                        <a href="?filtre=paye"
+                           class="btn btn-sm {% if filtre == 'paye' %}btn-success{% else %}btn-outline-success{% endif %}">
+                            ✅ À jour
+                        </a>
+                        <a href="?filtre=non_paye"
+                           class="btn btn-sm {% if filtre == 'non_paye' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+                            ⏳ Non payé
+                        </a>
+                        <a href="?filtre=bloque"
+                           class="btn btn-sm {% if filtre == 'bloque' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                            🔒 Bloqués
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LISTE ÉTUDIANTS -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list me-2"></i>Liste des étudiants
+                </div>
+                <div class="card-body p-0">
+                    {% for etudiant in etudiants %}
+                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-3">
+                            {% if etudiant.photo %}
+                            <img src="{{ etudiant.photo.url }}" width="50" height="50"
+                                 class="rounded-circle" style="object-fit:cover">
+                            {% else %}
+                            <div style="width:50px;height:50px;background:var(--light);
+                                        border-radius:50%;display:flex;align-items:center;
+                                        justify-content:center">
+                                <i class="fas fa-user" style="color:var(--primary)"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <strong>{{ etudiant.get_full_name|default:etudiant.username }}</strong>
+                                {% if etudiant.est_bloque %}
+                                <span class="badge bg-danger ms-1">Bloqué</span>
+                                {% endif %}
+                                <br>
+                                <small class="text-muted">
+                                    {{ etudiant.get_niveau_display|default:"Niveau ?" }} —
+                                    {{ etudiant.telephone|default:"Pas de tel" }}
+                                </small><br>
+                                <small class="text-muted">{{ etudiant.email }}</small>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <!-- Abonnements -->
+                            {% for ab in etudiant.abonnements.all %}
+                            {% if ab.paye and ab.confirme_par_prof %}
+                            <span class="badge bg-success">✅ {{ ab.matiere.nom }}</span>
+                            {% elif ab.paye and not ab.confirme_par_prof %}
+                            <span class="badge bg-warning text-dark">⏳ {{ ab.matiere.nom }}</span>
+                            {% endif %}
+                            {% empty %}
+                            <span class="badge bg-secondary">Pas d'abonnement</span>
+                            {% endfor %}
+                            <!-- Bouton voir -->
+                            <a href="{% url 'detail_etudiant' etudiant.id %}"
+                               class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye me-1"></i>Voir
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Aucun étudiant trouvé.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

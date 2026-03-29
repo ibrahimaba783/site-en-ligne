@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}SOW Academy — Cours en ligne{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero" id="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1>Apprenez les <span class="accent">Maths</span> et la <span class="accent">Physique</span> en ligne</h1>
+                <p class="lead mt-3 mb-4" style="opacity:0.9">
+                    Cours de qualité avec <strong>M. ALIOU SOW</strong> — 4ème, 3ème, 2nde S, 1ère S, Terminale S
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'inscription' %}" class="btn btn-accent btn-lg px-4">
+                        <i class="fas fa-rocket me-2"></i>Commencer maintenant
+                    </a>
+                    <a href="{% url 'liste_cours' %}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-book me-2"></i>Voir les cours
+                    </a>
+                </div>
+                <div class="d-flex gap-4 mt-4">
+                    <div class="text-center">
+                        <div style="font-size:2rem;font-weight:800;color:var(--accent)">2</div>
+                        <small style="opacity:0.8">Matières</small>
+                    </div>
+                    <div class="text-center">
+                        <div style="font-size:2rem;font-weight:800;color:var(--accent)">5</div>
+                        <small style="opacity:0.8">Niveaux</small>
+                    </div>
+                    <div class="text-center">
+                        <div style="font-size:2rem;font-weight:800;color:var(--accent)">6000</div>
+                        <small style="opacity:0.8">FCFA/An</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <i class="fas fa-chalkboard-teacher" style="font-size:12rem;opacity:0.15"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MATIÈRES -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-2" style="color:var(--primary)">Nos Matières</h2>
+        <p class="text-center text-muted mb-5">Choisissez votre matière et commencez à apprendre</p>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-5">
+                <div class="card text-center p-4">
+                    <div class="stat-icon mx-auto mb-3" style="background:#e3f2fd">
+                        <i class="fas fa-square-root-alt" style="color:#1565c0;font-size:2rem"></i>
+                    </div>
+                    <h4 class="fw-bold" style="color:var(--primary)">Mathématiques</h4>
+                    <p class="text-muted">Algèbre, Géométrie, Analyse, Probabilités...</p>
+                    <div class="badge-matiere mb-3">6 000 FCFA / Année scolaire</div>
+                    <a href="{% url 'inscription' %}" class="btn btn-primary w-100">S'abonner</a>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card text-center p-4">
+                    <div class="stat-icon mx-auto mb-3" style="background:#e8f5e9">
+                        <i class="fas fa-atom" style="color:#2e7d32;font-size:2rem"></i>
+                    </div>
+                    <h4 class="fw-bold" style="color:var(--primary)">Sciences-Physiques</h4>
+                    <p class="text-muted">Mécanique, Électricité, Optique, Chimie...</p>
+                    <div class="badge-matiere mb-3">6 000 FCFA / Année scolaire</div>
+                    <a href="{% url 'inscription' %}" class="btn btn-primary w-100">S'abonner</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NIVEAUX -->
+<section class="py-5 niveaux-section" style="background:var(--light);overflow:hidden">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-2" style="color:var(--primary)">Niveaux Disponibles</h2>
+        <p class="text-center text-muted mb-5">Trouvez votre niveau et commencez à apprendre</p>
+        <div class="row g-3 justify-content-center">
+
+            <div class="col-auto niveau-item" style="animation-delay:0s">
+                <a href="{% url 'liste_cours' %}?niveau=4eme" class="text-decoration-none">
+                    <div class="niveau-card">
+                        <div class="niveau-icon">🏫</div>
+                        <div class="fw-bold">4ème</div>
+                        <small>Collège</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-auto niveau-item" style="animation-delay:0.1s">
+                <a href="{% url 'liste_cours' %}?niveau=3eme" class="text-decoration-none">
+                    <div class="niveau-card">
+                        <div class="niveau-icon">📐</div>
+                        <div class="fw-bold">3ème</div>
+                        <small>Collège</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-auto niveau-item" style="animation-delay:0.2s">
+                <a href="{% url 'liste_cours' %}?niveau=2nde_s" class="text-decoration-none">
+                    <div class="niveau-card">
+                        <div class="niveau-icon">📊</div>
+                        <div class="fw-bold">2nde S</div>
+                        <small>Lycée</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-auto niveau-item" style="animation-delay:0.3s">
+                <a href="{% url 'liste_cours' %}?niveau=1ere_s" class="text-decoration-none">
+                    <div class="niveau-card">
+                        <div class="niveau-icon">🔬</div>
+                        <div class="fw-bold">1ère S</div>
+                        <small>Lycée</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-auto niveau-item" style="animation-delay:0.4s">
+                <a href="{% url 'liste_cours' %}?niveau=terminale_s" class="text-decoration-none">
+                    <div class="niveau-card niveau-card-special">
+                        <div class="niveau-icon">🏆</div>
+                        <div class="fw-bold">Terminale S</div>
+                        <small>BAC</small>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- COMMENT ÇA MARCHE -->
+<section class="py-5" id="comment-ca-marche" style="overflow:hidden">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-2" style="color:var(--primary)">Comment ça marche ?</h2>
+        <p class="text-center text-muted mb-5">4 étapes simples pour commencer</p>
+
+        <div class="row g-4 justify-content-center">
+
+            <!-- Étape 1 -->
+            <div class="col-md-3 etape-card" style="animation-delay:0s">
+                <a href="{% url 'inscription' %}" class="text-decoration-none">
+                    <div class="card text-center p-4 h-100 border-0 shadow-sm etape-inner">
+                        <div class="etape-numero">1</div>
+                        <div class="etape-icon mx-auto mb-3" style="background:#e3f2fd">
+                            <i class="fas fa-user-plus" style="color:#1565c0;font-size:1.8rem"></i>
+                        </div>
+                        <h6 class="fw-bold mt-2 text-dark">Inscription</h6>
+                        <p class="text-muted small mb-0">Créez votre compte gratuitement en quelques secondes</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Flèche -->
+            <div class="col-auto d-none d-md-flex align-items-center">
+                <i class="fas fa-chevron-right fa-2x fleche-anim" style="color:var(--primary);opacity:0.4"></i>
+            </div>
+
+            <!-- Étape 2 -->
+            <div class="col-md-3 etape-card" style="animation-delay:0.2s">
+                <a href="{% url 'liste_cours' %}" class="text-decoration-none">
+                    <div class="card text-center p-4 h-100 border-0 shadow-sm etape-inner">
+                        <div class="etape-numero">2</div>
+                        <div class="etape-icon mx-auto mb-3" style="background:#fff3e0">
+                            <i class="fas fa-credit-card" style="color:#e65100;font-size:1.8rem"></i>
+                        </div>
+                        <h6 class="fw-bold mt-2 text-dark">Paiement</h6>
+                        <p class="text-muted small mb-0">Payez 6 000 FCFA par matière via Wave ou Orange Money</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Flèche -->
+            <div class="col-auto d-none d-md-flex align-items-center">
+                <i class="fas fa-chevron-right fa-2x fleche-anim" style="color:var(--primary);opacity:0.4;animation-delay:0.3s"></i>
+            </div>
+
+            <!-- Étape 3 -->
+            <div class="col-md-3 etape-card" style="animation-delay:0.4s">
+                <a href="{% url 'liste_cours' %}" class="text-decoration-none">
+                    <div class="card text-center p-4 h-100 border-0 shadow-sm etape-inner">
+                        <div class="etape-numero">3</div>
+                        <div class="etape-icon mx-auto mb-3" style="background:#e8f5e9">
+                            <i class="fas fa-play-circle" style="color:#2e7d32;font-size:1.8rem"></i>
+                        </div>
+                        <h6 class="fw-bold mt-2 text-dark">Accès aux cours</h6>
+                        <p class="text-muted small mb-0">Tous les chapitres disponibles toute l'année scolaire 🎓</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Flèche -->
+            <div class="col-auto d-none d-md-flex align-items-center">
+                <i class="fas fa-chevron-right fa-2x fleche-anim" style="color:var(--primary);opacity:0.4;animation-delay:0.6s"></i>
+            </div>
+
+            <!-- Étape 4 -->
+            <div class="col-md-3 etape-card" style="animation-delay:0.6s">
+                <a href="{% url 'dashboard' %}" class="text-decoration-none">
+                    <div class="card text-center p-4 h-100 border-0 shadow-sm etape-inner">
+                        <div class="etape-numero">4</div>
+                        <div class="etape-icon mx-auto mb-3" style="background:#fce4ec">
+                            <i class="fas fa-trophy" style="color:#c62828;font-size:1.8rem"></i>
+                        </div>
+                        <h6 class="fw-bold mt-2 text-dark">Progressez</h6>
+                        <p class="text-muted small mb-0">Suivez vos progrès, faites des exercices et réussissez ! 🏆</p>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+/* ── ÉTAPES ── */
+.etape-card {
+    opacity: 0;
+    transform: translateY(40px);
+    animation: fadeUp 0.6s ease forwards;
+}
+
+@keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.etape-inner {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 16px !important;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.etape-inner:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.12) !important;
+}
+
+.etape-inner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+    transform-origin: left;
+}
+
+.etape-inner:hover::before { transform: scaleX(1); }
+
+.etape-numero {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 28px; height: 28px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.etape-icon {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+
+.etape-inner:hover .etape-icon { transform: scale(1.15) rotate(5deg); }
+
+.fleche-anim { animation: pulse-arrow 1.5s ease-in-out infinite; }
+
+@keyframes pulse-arrow {
+    0%, 100% { opacity: 0.3; transform: translateX(0); }
+    50% { opacity: 0.8; transform: translateX(6px); }
+}
+
+/* ── NIVEAUX ── */
+.niveau-item {
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+    animation: popIn 0.5s ease forwards;
+}
+
+@keyframes popIn {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.niveau-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px 32px;
+    text-align: center;
+    color: var(--primary);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    min-width: 120px;
+    border: 2px solid transparent;
+}
+
+.niveau-card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 20px 40px rgba(26,35,126,0.15);
+    border-color: var(--primary);
+    background: var(--primary);
+    color: white;
+}
+
+.niveau-card:hover small { color: rgba(255,255,255,0.8) !important; }
+
+.niveau-icon {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+    transition: transform 0.3s ease;
+}
+
+.niveau-card:hover .niveau-icon { transform: scale(1.2) rotate(-5deg); }
+
+.niveau-card small {
+    display: block;
+    color: #999;
+    font-size: 0.75rem;
+    margin-top: 4px;
+    transition: color 0.3s;
+}
+
+.niveau-card-special {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    border-color: transparent;
+}
+
+.niveau-card-special small { color: rgba(255,255,255,0.8) !important; }
+
+.niveau-card-special:hover {
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    color: white;
+}
+</style>
+
+{% endblock %}

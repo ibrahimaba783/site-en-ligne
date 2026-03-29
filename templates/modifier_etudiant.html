@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Modifier {{ etudiant.get_full_name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-edit me-2"></i>
+                    Modifier — <strong>{{ etudiant.get_full_name|default:etudiant.username }}</strong>
+                </div>
+                <div class="card-body p-4">
+
+                    <!-- Infos actuelles -->
+                    <div class="d-flex align-items-center gap-3 mb-4 p-3 rounded"
+                         style="background:var(--light)">
+                        {% if etudiant.photo %}
+                        <img src="{{ etudiant.photo.url }}" width="60" height="60"
+                             class="rounded-circle" style="object-fit:cover;border:3px solid var(--primary)">
+                        {% else %}
+                        <div style="width:60px;height:60px;background:white;border-radius:50%;
+                                    display:flex;align-items:center;justify-content:center">
+                            <i class="fas fa-user fa-2x" style="color:var(--primary)"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <strong>{{ etudiant.username }}</strong><br>
+                            <small class="text-muted">
+                                Inscrit le {{ etudiant.date_joined|date:"d/m/Y" }}
+                            </small>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user me-2" style="color:var(--primary)"></i>
+                                    Prénom
+                                </label>
+                                <input type="text" name="first_name" class="form-control"
+                                       value="{{ etudiant.first_name }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user me-2" style="color:var(--primary)"></i>
+                                    Nom
+                                </label>
+                                <input type="text" name="last_name" class="form-control"
+                                       value="{{ etudiant.last_name }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-envelope me-2" style="color:var(--primary)"></i>
+                                Email
+                            </label>
+                            <input type="email" name="email" class="form-control"
+                                   value="{{ etudiant.email }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-phone me-2" style="color:var(--primary)"></i>
+                                Téléphone
+                            </label>
+                            <input type="text" name="telephone" class="form-control"
+                                   value="{{ etudiant.telephone|default:'' }}"
+                                   placeholder="Ex: 77 123 45 67">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-graduation-cap me-2" style="color:var(--primary)"></i>
+                                Niveau
+                            </label>
+                            <select name="niveau" class="form-select">
+                                <option value="">-- Choisir --</option>
+                                <option value="4eme" {% if etudiant.niveau == '4eme' %}selected{% endif %}>4ème</option>
+                                <option value="3eme" {% if etudiant.niveau == '3eme' %}selected{% endif %}>3ème</option>
+                                <option value="2nde_s" {% if etudiant.niveau == '2nde_s' %}selected{% endif %}>2nde S</option>
+                                <option value="1ere_s" {% if etudiant.niveau == '1ere_s' %}selected{% endif %}>1ère S</option>
+                                <option value="ts" {% if etudiant.niveau == 'ts' %}selected{% endif %}>Terminale S</option>
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning w-100 py-2">
+                                <i class="fas fa-save me-2"></i>Sauvegarder les modifications
+                            </button>
+                            <a href="{% url 'detail_etudiant' etudiant.id %}"
+                               class="btn btn-outline-secondary w-100 py-2">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}{{ examen.titre }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <!-- HEADER AVEC CHRONOMÈTRE -->
+            <div class="card mb-4" style="background:linear-gradient(135deg,var(--primary),var(--secondary))">
+                <div class="card-body p-4 text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="fw-bold mb-1">{{ examen.titre }}</h4>
+                            <p class="mb-0 opacity-75">
+                                <i class="fas fa-list me-2"></i>{{ questions.count }} questions —
+                                <i class="fas fa-graduation-cap me-2"></i>{{ examen.get_niveau_display }}
+                            </p>
+                        </div>
+                        <div class="text-center">
+                            <div id="chronometre"
+                                 style="font-size:2rem;font-weight:800;color:var(--accent)">
+                                {{ examen.duree_minutes }}:00
+                            </div>
+                            <small class="opacity-75">Temps restant</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUESTIONS -->
+            <form method="POST" id="form_examen">
+                {% csrf_token %}
+                <input type="hidden" name="temps_pris" id="temps_pris" value="0">
+
+                {% for q in questions %}
+                <div class="card mb-3">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="badge bg-primary">Question {{ forloop.counter }}</span>
+                            <span class="badge bg-warning text-dark">{{ q.points }} points</span>
+                        </div>
+                        <p class="fw-bold">{{ q.question }}</p>
+
+                        {% if q.type_question == 'vrai_faux' %}
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="d-flex align-items-center gap-2 p-3 rounded"
+                                       style="cursor:pointer;background:var(--light)">
+                                    <input type="radio" name="question_{{ q.id }}" value="Vrai">
+                                    ✅ Vrai
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="d-flex align-items-center gap-2 p-3 rounded"
+                                       style="cursor:pointer;background:var(--light)">
+                                    <input type="radio" name="question_{{ q.id }}" value="Faux">
+                                    ❌ Faux
+                                </label>
+                            </div>
+                        </div>
+
+                        {% elif q.type_question == 'calcul' %}
+                        <input type="text" name="question_{{ q.id }}" class="form-control"
+                               placeholder="Ta réponse...">
+
+                        {% else %}
+                        <div class="row g-2">
+                            {% if q.choix_a %}
+                            <div class="col-md-6">
+                                <label class="d-flex align-items-center gap-2 p-3 rounded"
+                                       style="cursor:pointer;background:var(--light)">
+                                    <input type="radio" name="question_{{ q.id }}" value="A">
+                                    A. {{ q.choix_a }}
+                                </label>
+                            </div>
+                            {% endif %}
+                            {% if q.choix_b %}
+                            <div class="col-md-6">
+                                <label class="d-flex align-items-center gap-2 p-3 rounded"
+                                       style="cursor:pointer;background:var(--light)">
+                                    <input type="radio" name="question_{{ q.id }}" value="B">
+                                    B. {{ q.choix_b }}
+                                </label>
+                            </div>
+                            {% endif %}
+                            {% if q.choix_c %}
+                            <div class="col-md-6">
+                                <label class="d-flex align-items-center gap-2 p-3 rounded"
+                                       style="cursor:pointer;background:var(--light)">
+                                    <input type="radio" name="question_{{ q.id }}" value="C">
+                                    C. {{ q.choix_c }}
+                                </label>
+                            </div>
+                            {% endif %}
+                            {% if q.choix_d %}
+                            <div class="col-md-6">
+                                <label class="d-flex align-items-center gap-2 p-3 rounded"
+                                       style="cursor:pointer;background:var(--light)">
+                                    <input type="radio" name="question_{{ q.id }}" value="D">
+                                    D. {{ q.choix_d }}
+                                </label>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3">
+                    <i class="fas fa-check-circle me-2"></i>Soumettre l'examen
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Chronomètre
+let dureeSecondes = {{ examen.duree_minutes }} * 60;
+let tempsEcoule = 0;
+
+const interval = setInterval(() => {
+    dureeSecondes--;
+    tempsEcoule++;
+    document.getElementById('temps_pris').value = tempsEcoule;
+
+    const minutes = Math.floor(dureeSecondes / 60);
+    const secondes = dureeSecondes % 60;
+    const affichage = `${minutes}:${secondes.toString().padStart(2, '0')}`;
+    document.getElementById('chronometre').textContent = affichage;
+
+    // Couleur rouge si moins de 5 minutes
+    if (dureeSecondes <= 300) {
+        document.getElementById('chronometre').style.color = '#ff1744';
+    }
+
+    // Soumettre automatiquement quand temps écoulé
+    if (dureeSecondes <= 0) {
+        clearInterval(interval);
+        alert('⏰ Temps écoulé ! L\'examen va être soumis automatiquement.');
+        document.getElementById('form_examen').submit();
+    }
+}, 1000);
+</script>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}{{ lecon.titre }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'liste_cours' %}">Cours</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'detail_cours' cours.id %}">{{ cours.titre }}</a></li>
+            <li class="breadcrumb-item active">{{ lecon.titre }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+
+            <!-- COURS EN DIRECT -->
+            {% if lecon.lien_direct %}
+            <div class="card mb-4">
+                <div class="card-header" style="background:linear-gradient(135deg,#c62828,#e53935)">
+                    <i class="fas fa-circle me-2"></i>Cours en Direct 🔴
+                </div>
+                <div class="card-body text-center p-4">
+                    {% if lecon.date_cours_direct %}
+                    <p class="fw-bold mb-2">
+                        <i class="fas fa-calendar me-2" style="color:var(--primary)"></i>
+                        {{ lecon.date_cours_direct|date:"d/m/Y à H:i" }}
+                    </p>
+                    {% endif %}
+                    <p class="text-muted mb-4">Le professeur vous attend en direct pour ce cours !</p>
+                    <a href="{{ lecon.lien_direct }}" target="_blank" class="btn btn-danger btn-lg px-5">
+                        <i class="fas fa-video me-2"></i>Rejoindre le cours en direct
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- VIDEO YOUTUBE -->
+            {% if lecon.video_url %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fab fa-youtube me-2" style="color:red"></i>Vidéo du cours
+                </div>
+                <div class="card-body p-0">
+                    <div class="ratio ratio-16x9">
+                        <iframe
+                            src="{{ lecon.video_url }}"
+                            title="{{ lecon.titre }}"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write;
+                                   encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- CONTENU -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-file-alt me-2"></i>{{ lecon.titre }}
+                </div>
+                <div class="card-body p-4">
+                    {{ lecon.contenu|linebreaks }}
+                    {% if lecon.fichier_pdf %}
+                    <a href="{{ lecon.fichier_pdf.url }}" target="_blank" class="btn btn-outline-primary mt-3">
+                        <i class="fas fa-file-pdf me-2"></i>Télécharger le PDF
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- EXERCICES -->
+{% if exercices %}
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-pencil-alt me-2"></i>Exercices ({{ exercices.count }})
+    </div>
+    <div class="card-body p-4">
+        <form method="POST">
+            {% csrf_token %}
+            {% for ex in exercices %}
+            <div class="mb-4 p-3 rounded" style="background:var(--light)">
+                <p class="fw-bold">Q{{ forloop.counter }}. {{ ex.question }}</p>
+
+                {% if ex.type_exercice == 'vrai_faux' %}
+                <!-- VRAI / FAUX -->
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="d-flex align-items-center gap-2 p-2 rounded"
+                               style="cursor:pointer;background:white">
+                            <input type="radio" name="exercice_{{ ex.id }}" value="Vrai">
+                            ✅ Vrai
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="d-flex align-items-center gap-2 p-2 rounded"
+                               style="cursor:pointer;background:white">
+                            <input type="radio" name="exercice_{{ ex.id }}" value="Faux">
+                            ❌ Faux
+                        </label>
+                    </div>
+                </div>
+
+                {% elif ex.type_exercice == 'texte' or ex.type_exercice == 'calcul' %}
+                <!-- TEXTE LIBRE / CALCUL -->
+                <textarea name="exercice_{{ ex.id }}" class="form-control mt-2"
+                          rows="3" placeholder="Écris ta réponse ici..."></textarea>
+
+                {% elif ex.type_exercice == 'pdf' %}
+                <!-- PDF -->
+                {% if ex.fichier_pdf %}
+                <a href="{{ ex.fichier_pdf.url }}" target="_blank"
+                   class="btn btn-outline-primary mt-2">
+                    <i class="fas fa-file-pdf me-2"></i>Télécharger le PDF
+                </a>
+                {% endif %}
+
+                {% else %}
+                <!-- QCM (défaut) -->
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="d-flex align-items-center gap-2 p-2 rounded"
+                               style="cursor:pointer;background:white">
+                            <input type="radio" name="exercice_{{ ex.id }}" value="A">
+                            A. {{ ex.choix_a }}
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="d-flex align-items-center gap-2 p-2 rounded"
+                               style="cursor:pointer;background:white">
+                            <input type="radio" name="exercice_{{ ex.id }}" value="B">
+                            B. {{ ex.choix_b }}
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="d-flex align-items-center gap-2 p-2 rounded"
+                               style="cursor:pointer;background:white">
+                            <input type="radio" name="exercice_{{ ex.id }}" value="C">
+                            C. {{ ex.choix_c }}
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="d-flex align-items-center gap-2 p-2 rounded"
+                               style="cursor:pointer;background:white">
+                            <input type="radio" name="exercice_{{ ex.id }}" value="D">
+                            D. {{ ex.choix_d }}
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% for r in resultats %}
+                {% if r.exercice.id == ex.id %}
+                <div class="mt-2 alert {% if r.correct %}alert-success{% else %}alert-danger{% endif %}">
+                    {% if r.correct %}
+                        ✅ Bonne réponse !
+                    {% else %}
+                        ❌ Mauvaise réponse — Bonne réponse : <strong>{{ ex.bonne_reponse }}</strong>
+                    {% endif %}
+                    {% if ex.explication %}
+                        <br><small>{{ ex.explication }}</small>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-check me-2"></i>Valider et terminer la leçon
+            </button>
+        </form>
+    </div>
+</div>
+{% else %}
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success btn-lg w-100">
+        <i class="fas fa-check-circle me-2"></i>Marquer la leçon comme terminée ✅
+    </button>
+</form>
+{% endif %}
+
+            <!-- BOUTON AJOUTER EXERCICE POUR LE PROF -->
+            {% if user.role == 'professeur' %}
+            <div class="text-center mt-3 mb-4">
+                <a href="{% url 'creer_exercice' lecon.id %}" class="btn btn-accent">
+                    <i class="fas fa-plus me-2"></i>Ajouter un exercice
+                </a>
+            </div>
+            {% endif %}
+
+        </div><!-- fin col-md-8 -->
+
+        <!-- SIDEBAR -->
+        <div class="col-md-4">
+            <div class="sidebar">
+                <h6 class="fw-bold mb-3" style="color:var(--primary)">Leçons du cours</h6>
+                {% for l in cours.lecons.all %}
+                <a href="{% url 'detail_lecon' l.id %}"
+                   class="sidebar-link {% if l.id == lecon.id %}active{% endif %}">
+                    <i class="fas fa-{% if l.id == lecon.id %}play{% else %}circle{% endif %}"></i>
+                    {{ l.ordre }}. {{ l.titre }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div><!-- fin row -->
+</div><!-- fin container -->
+{% endblock %}

@@ -1,0 +1,435 @@
+{% extends 'base.html' %}
+{% block title %}{{ cours.titre }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --navy: #0f1f5c;
+    --navy-light: #1a2f7a;
+    --gold: #f5a623;
+    --gold-hover: #e09510;
+    --sky: #e8eef8;
+    --muted: #6b7a99;
+    --border: #dce4f0;
+    --red-soft: #fff0f1;
+    --red: #e63946;
+    --green: #2ec4b6;
+    --radius: 14px;
+  }
+
+  body { font-family: 'DM Sans', sans-serif; background: #f0f4fb; }
+
+  /* ── SECTION CARD ── */
+  .section-card {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(15,31,92,0.06);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .section-header {
+    background: var(--navy);
+    padding: 16px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .section-header-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 15px; font-weight: 600; color: #fff;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .section-header-title i {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  .section-body { padding: 22px 24px; }
+
+  /* ── BADGES ── */
+  .badge-matiere {
+    background: var(--gold); color: #fff;
+    padding: 5px 14px; border-radius: 20px;
+    font-size: 12px; font-family: 'Sora', sans-serif;
+    font-weight: 600; display: inline-block; margin-bottom: 12px;
+  }
+
+  .badge-niveau {
+    background: var(--sky); color: var(--navy);
+    border: 1.5px solid var(--border);
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 500; display: inline-block;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-gold {
+    background: var(--gold); color: #fff; border: none;
+    padding: 9px 18px; border-radius: 9px;
+    font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.2s; box-shadow: 0 4px 12px rgba(245,166,35,0.3);
+    text-decoration: none; cursor: pointer;
+  }
+  .btn-gold:hover { background: var(--gold-hover); color: #fff; transform: translateY(-1px); }
+
+  .btn-view {
+    background: var(--sky); color: var(--navy);
+    border: 1.5px solid var(--border);
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-view:hover { background: #d4e2f5; color: var(--navy); }
+
+  .btn-lesson {
+    background: var(--navy); color: #fff; border: none;
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.2s; white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(15,31,92,0.18);
+  }
+  .btn-lesson:hover { background: var(--navy-light); color: #fff; }
+
+  .btn-edit {
+    background: var(--gold); color: #fff; border: none;
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-edit:hover { background: var(--gold-hover); color: #fff; }
+
+  .btn-del {
+    background: var(--red-soft); color: var(--red);
+    border: 1.5px solid #ffd6d9;
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-del:hover { background: #ffe0e2; color: var(--red); }
+
+  /* ── LEÇON ROW ── */
+  .lecon-row {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .lecon-row:last-child { border-bottom: none; }
+
+  .lecon-left {
+    display: flex; flex-direction: column; gap: 6px;
+    flex: 1; min-width: 0;
+  }
+
+  .lecon-title-line {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  .lecon-title {
+    font-family: 'Sora', sans-serif;
+    font-weight: 600; font-size: 14.5px; color: var(--navy);
+  }
+
+  .badge-video {
+    background: #e0f7fa; color: #00838f;
+    border: 1.5px solid #b2ebf2;
+    padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+
+  .badge-pdf {
+    background: #f3e5f5; color: #7b1fa2;
+    border: 1.5px solid #e1bee7;
+    padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+
+  .badge-direct {
+    background: #fce4ec; color: var(--red);
+    border: 1.5px solid #f8bbd0;
+    padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+
+  /* boutons leçon alignés sur une seule ligne */
+  .lecon-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* ── INFO SIDEBAR ── */
+  .info-sidebar {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(15,31,92,0.06);
+    padding: 24px;
+    position: sticky; top: 20px;
+  }
+
+  .info-sidebar h6 {
+    font-family: 'Sora', sans-serif;
+    font-size: 16px; font-weight: 700;
+    color: var(--navy); margin-bottom: 18px;
+  }
+
+  .info-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; color: var(--navy);
+    margin-bottom: 12px;
+  }
+
+  .info-item i { color: var(--navy); width: 16px; text-align: center; }
+  .info-item a:hover { color: var(--gold) !important; text-decoration: underline !important; }
+  .badge-abonne:hover { background: #d0f5ef; border-color: var(--green); }
+
+  .price-block { text-align: center; margin-bottom: 16px; }
+  .price-block .price {
+    font-family: 'Sora', sans-serif;
+    font-size: 28px; font-weight: 800; color: var(--navy);
+  }
+  .price-block small { color: var(--muted); font-size: 12px; }
+
+  .badge-abonne {
+    background: #e8faf8; color: var(--green);
+    border: 1.5px solid var(--green);
+    border-radius: 10px; padding: 12px;
+    text-align: center; font-family: 'Sora', sans-serif;
+    font-weight: 600; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  /* ── FORUM ── */
+  .forum-msg {
+    background: var(--sky);
+    border-radius: 10px; padding: 14px; margin-bottom: 14px;
+  }
+
+  .forum-reply {
+    background: #fff; border-radius: 8px;
+    padding: 10px 14px; margin-top: 10px; margin-left: 20px;
+  }
+
+  .forum-author {
+    font-family: 'Sora', sans-serif; font-weight: 600;
+    font-size: 13.5px; color: var(--navy);
+  }
+
+  .forum-date { font-size: 11.5px; color: var(--muted); }
+
+  /* ── ALERT ── */
+  .alert-lock {
+    background: #fffbf0; border: 1.5px solid #ffe4a0;
+    border-radius: 10px; padding: 14px 18px;
+    color: #7a5200; font-size: 13.5px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 14px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-md-8">
+
+      <!-- INFO COURS -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-header-title">
+            <i class="fas fa-book"></i> {{ cours.titre }}
+          </div>
+          <span class="badge-niveau">{{ cours.get_niveau_display }}</span>
+        </div>
+        <div class="section-body">
+          <span class="badge-matiere">{{ cours.matiere.nom }}</span>
+          <p style="color:#444; font-size:14.5px;">{{ cours.description }}</p>
+
+          {% if user.role == 'professeur' %}
+          <div class="d-flex gap-2 mt-3">
+            <a href="{% url 'modifier_cours' cours.id %}" class="btn-edit">
+              <i class="fas fa-edit"></i> Modifier ce cours
+            </a>
+            <a href="{% url 'supprimer_cours' cours.id %}" class="btn-del">
+              <i class="fas fa-trash"></i> Supprimer ce cours
+            </a>
+          </div>
+          {% endif %}
+
+          {% if not abonne %}
+          <div class="alert-lock">
+            <i class="fas fa-lock"></i>
+            Abonnez-vous pour accéder aux leçons — <strong>6 000 FCFA / année</strong>
+            <a href="{% url 'abonnement' cours.matiere.id %}" class="btn-gold ms-2" style="padding:7px 14px; font-size:12.5px;">
+              S'abonner
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- LEÇONS -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-header-title">
+            <i class="fas fa-list"></i> Leçons ({{ lecons.count }})
+          </div>
+          {% if user.role == 'professeur' %}
+          <a href="{% url 'creer_lecon' cours.id %}" class="btn-gold">
+            <i class="fas fa-plus"></i> Ajouter une leçon
+          </a>
+          {% endif %}
+        </div>
+
+        {% for lecon in lecons %}
+        <div class="lecon-row">
+          <div class="lecon-left">
+            <div class="lecon-title-line">
+              <i class="fas fa-play-circle" style="color:var(--navy)"></i>
+              <span class="lecon-title">{{ lecon.ordre }}. {{ lecon.titre }}</span>
+              {% if lecon.video_url %}<span class="badge-video">Vidéo</span>{% endif %}
+              {% if lecon.fichier_pdf %}<span class="badge-pdf">PDF</span>{% endif %}
+              {% if lecon.lien_direct %}<span class="badge-direct">🔴 Direct</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="lecon-actions">
+            {% if user.role == 'professeur' %}
+              <a href="{% url 'detail_lecon' lecon.id %}" class="btn-view">
+                <i class="fas fa-eye"></i> Voir
+              </a>
+              <a href="{% url 'modifier_lecon' lecon.id %}" class="btn-edit">
+                <i class="fas fa-edit"></i> Modifier
+              </a>
+              <a href="{% url 'supprimer_lecon' lecon.id %}" class="btn-del">
+                <i class="fas fa-trash"></i> Supprimer
+              </a>
+            {% elif abonne %}
+              <a href="{% url 'detail_lecon' lecon.id %}" class="btn-lesson">
+                Accéder <i class="fas fa-arrow-right"></i>
+              </a>
+            {% else %}
+              <span style="color:var(--red); font-weight:600; font-size:13px;">
+                <i class="fas fa-lock me-1"></i>Payant
+              </span>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-muted py-4">Aucune leçon pour le moment.</p>
+        {% endfor %}
+      </div>
+
+      <!-- FORUM -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-header-title">
+            <i class="fas fa-comments"></i> Forum de discussion
+          </div>
+        </div>
+        <div class="section-body">
+          {% for msg in messages_forum %}
+          <div class="forum-msg">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="forum-author">{{ msg.auteur.get_full_name }}</span>
+              <span class="forum-date">{{ msg.date_envoi|date:"d/m/Y H:i" }}</span>
+            </div>
+            <p style="font-size:14px; margin-bottom:0;">{{ msg.contenu }}</p>
+            {% for reponse in msg.reponses.all %}
+            <div class="forum-reply">
+              <span class="forum-author">{{ reponse.auteur.get_full_name }}</span>
+              <span class="forum-date ms-2">{{ reponse.date_envoi|date:"d/m/Y H:i" }}</span>
+              <p style="font-size:13.5px; margin:6px 0 0;">{{ reponse.contenu }}</p>
+            </div>
+            {% endfor %}
+          </div>
+          {% empty %}
+          <p style="color:var(--muted); font-size:14px;">Soyez le premier à poser une question !</p>
+          {% endfor %}
+
+          {% if user.is_authenticated %}
+          <form method="POST" action="{% url 'envoyer_message' cours.id %}" class="mt-3">
+            {% csrf_token %}
+            <textarea name="contenu" class="form-control mb-2" rows="3"
+                      placeholder="Posez votre question..."
+                      style="border-radius:10px; border:1.5px solid var(--border); font-size:14px;"></textarea>
+            <button type="submit" class="btn-lesson" style="padding:9px 20px;">
+              <i class="fas fa-paper-plane"></i> Envoyer
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR INFOS -->
+    <div class="col-md-4">
+      <div class="info-sidebar">
+        <h6>Informations</h6>
+
+        <div class="info-item">
+          <i class="fas fa-user"></i>
+          <a href="{% url 'gestion_etudiants' %}" style="color:var(--navy); text-decoration:none; font-weight:600;">
+            <strong>Professeur :</strong> M. ALIOU SOW
+          </a>
+        </div>
+        <div class="info-item">
+          <i class="fas fa-phone"></i>
+          <a href="tel:+221771023399" style="color:var(--navy); text-decoration:none;">+221 77 102 33 99</a>
+        </div>
+        <div class="info-item">
+          <i class="fas fa-envelope"></i>
+          <a href="mailto:Sowaliou2504@gmail.com
+" style="color:var(--navy); text-decoration:none;">Sowaliou2504@gmail.com
+</a>
+        </div>
+
+        <hr class="info-divider">
+
+        <div class="info-item">
+          <i class="fas fa-graduation-cap"></i>
+          <span>{{ cours.get_niveau_display }}</span>
+        </div>
+        <div class="info-item">
+          <i class="fas fa-book"></i>
+          <span>{{ cours.matiere.nom }}</span>
+        </div>
+        <div class="info-item">
+          <i class="fas fa-list"></i>
+          <span>{{ lecons.count }} leçon{{ lecons.count|pluralize }}</span>
+        </div>
+
+        <hr class="info-divider">
+
+        {% if not abonne %}
+        <div class="price-block">
+          <div class="price">6 000 FCFA</div>
+          <small>par an — accès illimité</small>
+        </div>
+        <a href="{% url 'abonnement' cours.matiere.id %}" class="btn-gold w-100" style="justify-content:center;">
+          <i class="fas fa-credit-card"></i> S'abonner maintenant
+        </a>
+        {% else %}
+        <a href="{% url 'gestion_etudiants' %}" class="badge-abonne" style="text-decoration:none; cursor:pointer;">
+          <i class="fas fa-check-circle"></i> Abonné ✅
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

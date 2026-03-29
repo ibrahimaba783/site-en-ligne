@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Abonnement — SOW Academy{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card text-center">
+                <div class="card-header">
+                    <i class="fas fa-credit-card me-2"></i>Abonnement — {{ matiere.nom }}
+                </div>
+                <div class="card-body p-5">
+
+                    {% if abonnement_existant %}
+                    <!-- DÉJÀ ABONNÉ -->
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+                        <p class="fw-bold">Vous êtes déjà abonné à {{ matiere.nom }} !</p>
+                        <small>Niveau : <strong>{{ user.get_niveau_display }}</strong></small><br>
+                        <small>Valide jusqu'au : <strong>{{ abonnement_existant.date_fin|date:"d/m/Y" }}</strong></small>
+                    </div>
+                    <a href="{% url 'liste_cours' %}" class="btn btn-primary mt-2">
+                        <i class="fas fa-book me-2"></i>Accéder aux cours
+                    </a>
+
+                    {% else %}
+                    <!-- PAS ENCORE ABONNÉ -->
+                    <i class="fas fa-graduation-cap fa-4x mb-3" style="color:var(--primary)"></i>
+                    <h4 class="fw-bold">{{ matiere.nom }}</h4>
+                    <p class="text-muted">Niveau : <strong>{{ user.get_niveau_display }}</strong></p>
+                    <div style="font-size:3rem;font-weight:800;color:var(--primary)">
+                        6 000 <small style="font-size:1.2rem">FCFA</small>
+                    </div>
+                    <p class="text-muted">
+                        Accès à <strong>tous les chapitres</strong> 
+                        pendant <strong>toute l'année scolaire</strong>
+                    </p>
+
+                    <ul class="list-unstyled text-start mb-4">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Tous les chapitres de {{ matiere.nom }}</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Niveau {{ user.get_niveau_display }} complet</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Exercices et évaluations</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Forum de discussion</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Cours en direct inclus 🔴</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Valide jusqu'au 31 juillet ✅</li>
+                    </ul>
+
+                    <div class="alert alert-info small text-start">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Paiement via <strong>Wave</strong> ou <strong>Orange Money</strong><br>
+                        Contactez M. SOW : <strong>+221 77 102 33 99</strong><br>
+                        Après paiement, entrez la référence ci-dessous.
+                    </div>
+
+                    <!-- FORMULAIRE DE PAIEMENT -->
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3 text-start">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-mobile-alt me-2" style="color:var(--primary)"></i>
+                                Moyen de paiement
+                            </label>
+                            <select class="form-select" name="moyen_paiement" required>
+                                <option value="">-- Choisir votre moyen de paiement --</option>
+                                <option value="wave">💙 Wave</option>
+                                <option value="orange_money">🟠 Orange Money</option>
+                                <option value="free_money">🟡 Free Money</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3 text-start">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-phone me-2" style="color:var(--primary)"></i>
+                                Votre numéro de téléphone
+                            </label>
+                            <input type="text" class="form-control" name="telephone"
+                                   placeholder="ex: 77 102 33 99" required>
+                        </div>
+
+                        <div class="mb-3 text-start">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-receipt me-2" style="color:var(--primary)"></i>
+                                Référence de transaction
+                            </label>
+                            <input type="text" class="form-control" name="reference"
+                                   placeholder="ex: TXN123456789" required>
+                            <small class="text-muted">
+                                La référence se trouve dans votre SMS de confirmation.
+                            </small>
+                        </div>
+
+                        <div class="alert alert-warning text-start small">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Comment payer :</strong><br>
+                            1️⃣ Envoyez <strong>6 000 FCFA</strong> via Wave ou Orange Money<br>
+                            2️⃣ Au numéro : <strong>+221 77 102 33 99</strong> (M. SOW)<br>
+                            3️⃣ Vous recevrez un <strong>SMS avec une référence</strong><br>
+                            4️⃣ Entrez cette référence ci-dessus et confirmez
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Confirmer le paiement — 6 000 FCFA
+                        </button>
+
+                        <small class="text-muted mt-3 d-block">
+                            <i class="fas fa-lock me-1"></i>
+                            Accès valable toute l'année scolaire 🎓
+                        </small>
+                    </form>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

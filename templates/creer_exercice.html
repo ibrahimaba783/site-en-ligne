@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% block title %}Créer un exercice{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-pencil-alt me-2"></i>
+                    Ajouter un exercice — <strong>{{ lecon.titre }}</strong>
+                </div>
+                <div class="card-body p-4">
+
+                    <!-- CHOIX DU TYPE -->
+                    <p class="fw-bold mb-3" style="color:var(--primary)">
+                        <i class="fas fa-list me-2"></i>Choisir le type d'exercice
+                    </p>
+                    <div class="row g-3 mb-4" id="type-selector">
+                        <div class="col-6 col-md-4">
+                            <div class="type-card text-center p-3 rounded border" 
+                                 onclick="selectType('qcm')" id="card-qcm"
+                                 style="cursor:pointer">
+                                <i class="fas fa-list-ul fa-2x mb-2" style="color:var(--primary)"></i>
+                                <p class="fw-bold mb-0">QCM</p>
+                                <small class="text-muted">4 choix</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="type-card text-center p-3 rounded border"
+                                 onclick="selectType('vrai_faux')" id="card-vrai_faux"
+                                 style="cursor:pointer">
+                                <i class="fas fa-check-times fa-2x mb-2" style="color:#2e7d32"></i>
+                                <p class="fw-bold mb-0">Vrai / Faux</p>
+                                <small class="text-muted">2 choix</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="type-card text-center p-3 rounded border"
+                                 onclick="selectType('texte')" id="card-texte"
+                                 style="cursor:pointer">
+                                <i class="fas fa-pen fa-2x mb-2" style="color:#e65100"></i>
+                                <p class="fw-bold mb-0">Texte libre</p>
+                                <small class="text-muted">Réponse écrite</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="type-card text-center p-3 rounded border"
+                                 onclick="selectType('calcul')" id="card-calcul"
+                                 style="cursor:pointer">
+                                <i class="fas fa-calculator fa-2x mb-2" style="color:#1565c0"></i>
+                                <p class="fw-bold mb-0">Calcul</p>
+                                <small class="text-muted">Problème à résoudre</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="type-card text-center p-3 rounded border"
+                                 onclick="selectType('pdf')" id="card-pdf"
+                                 style="cursor:pointer">
+                                <i class="fas fa-file-pdf fa-2x mb-2" style="color:#c62828"></i>
+                                <p class="fw-bold mb-0">PDF</p>
+                                <small class="text-muted">Fichier à uploader</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FORMULAIRE -->
+                    <form method="POST" enctype="multipart/form-data" id="form-exercice">
+                        {% csrf_token %}
+                        <input type="hidden" name="type_exercice" id="type_exercice" value="qcm">
+
+                        <!-- QUESTION (tous les types sauf PDF) -->
+                        <div class="mb-3" id="section-question">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-question-circle me-2" style="color:var(--primary)"></i>
+                                Question / Énoncé
+                            </label>
+                            <textarea name="question" class="form-control" rows="3"
+                                      placeholder="Ex: Quelle est la dérivée de f(x) = x² ?">
+                            </textarea>
+                        </div>
+
+                        <!-- SECTION QCM -->
+                        <div id="section-qcm">
+                            <hr>
+                            <p class="fw-bold mb-3" style="color:var(--primary)">
+                                <i class="fas fa-list me-2"></i>Les 4 choix
+                            </p>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold" style="color:#1565c0">A —</label>
+                                    <input type="text" name="choix_a" class="form-control" placeholder="Choix A">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold" style="color:#2e7d32">B —</label>
+                                    <input type="text" name="choix_b" class="form-control" placeholder="Choix B">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold" style="color:#e65100">C —</label>
+                                    <input type="text" name="choix_c" class="form-control" placeholder="Choix C">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold" style="color:#c62828">D —</label>
+                                    <input type="text" name="choix_d" class="form-control" placeholder="Choix D">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-check-circle me-2 text-success"></i>
+                                    Bonne réponse
+                                </label>
+                                <select name="bonne_reponse" class="form-select">
+                                    <option value="">-- Choisir --</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- SECTION VRAI/FAUX -->
+                        <div id="section-vrai_faux" style="display:none">
+                            <hr>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-check-circle me-2 text-success"></i>
+                                    Bonne réponse
+                                </label>
+                                <div class="d-flex gap-3">
+                                    <label class="d-flex align-items-center gap-2 p-3 rounded border"
+                                           style="cursor:pointer">
+                                        <input type="radio" name="bonne_reponse_vf" value="Vrai">
+                                        <span class="fw-bold text-success">✅ Vrai</span>
+                                    </label>
+                                    <label class="d-flex align-items-center gap-2 p-3 rounded border"
+                                           style="cursor:pointer">
+                                        <input type="radio" name="bonne_reponse_vf" value="Faux">
+                                        <span class="fw-bold text-danger">❌ Faux</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION TEXTE LIBRE / CALCUL -->
+                        <div id="section-texte" style="display:none">
+                            <hr>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-key me-2" style="color:var(--primary)"></i>
+                                    Réponse attendue / Corrigé
+                                </label>
+                                <textarea name="reponse_attendue" class="form-control" rows="4"
+                                          placeholder="Écris ici la réponse correcte que tu attends...">
+                                </textarea>
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    L'étudiant écrit sa réponse librement. 
+                                    Toi tu corriges manuellement et tu mets une note.
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- SECTION PDF -->
+                        <div id="section-pdf" style="display:none">
+                            <hr>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-file-pdf me-2" style="color:#c62828"></i>
+                                    Fichier PDF de l'exercice
+                                </label>
+                                <input type="file" name="fichier_pdf" class="form-control"
+                                       accept=".pdf">
+                                <small class="text-muted">
+                                    L'étudiant téléchargera ce PDF, le résoudra et rendra sa réponse.
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- POINTS ET EXPLICATION (commun à tous) -->
+                        <hr>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-star me-2" style="color:var(--accent)"></i>
+                                    Points (sur 20)
+                                </label>
+                                <input type="number" name="points" class="form-control"
+                                       value="1" min="1" max="20">
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-info-circle me-2 text-info"></i>
+                                    Explication / Correction (optionnel)
+                                </label>
+                                <textarea name="explication" class="form-control" rows="2"
+                                          placeholder="Ex: La dérivée de x² est 2x car...">
+                                </textarea>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100 py-2">
+                                <i class="fas fa-save me-2"></i>Sauvegarder l'exercice
+                            </button>
+                            <a href="{% url 'detail_cours' lecon.cours.id %}"
+                               class="btn btn-outline-secondary w-100 py-2">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.type-card { transition: all 0.2s; }
+.type-card:hover { background: var(--light); }
+.type-card.selected {
+    background: var(--light);
+    border-color: var(--primary) !important;
+    border-width: 2px !important;
+}
+</style>
+
+<script>
+function selectType(type) {
+    // Reset toutes les cards
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('card-' + type).classList.add('selected');
+    document.getElementById('type_exercice').value = type;
+
+    // Cacher toutes les sections
+    document.getElementById('section-qcm').style.display = 'none';
+    document.getElementById('section-vrai_faux').style.display = 'none';
+    document.getElementById('section-texte').style.display = 'none';
+    document.getElementById('section-pdf').style.display = 'none';
+
+    // Afficher la bonne section
+    if (type === 'qcm') {
+        document.getElementById('section-qcm').style.display = 'block';
+    } else if (type === 'vrai_faux') {
+        document.getElementById('section-vrai_faux').style.display = 'block';
+    } else if (type === 'texte' || type === 'calcul') {
+        document.getElementById('section-texte').style.display = 'block';
+    } else if (type === 'pdf') {
+        document.getElementById('section-pdf').style.display = 'block';
+        document.getElementById('section-question').style.display = 'none';
+        return;
+    }
+    document.getElementById('section-question').style.display = 'block';
+}
+
+// Sélectionner QCM par défaut
+selectType('qcm');
+</script>
+{% endblock %}

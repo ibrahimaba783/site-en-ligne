@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Résultat — {{ examen.titre }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card text-center">
+                <div class="card-body p-5">
+                    {% if resultat.note_sur_20 >= 10 %}
+                    <div style="font-size:4rem">🎉</div>
+                    <h3 class="fw-bold text-success mt-3">Félicitations !</h3>
+                    {% else %}
+                    <div style="font-size:4rem">📚</div>
+                    <h3 class="fw-bold text-warning mt-3">Continue tes efforts !</h3>
+                    {% endif %}
+
+                    <h4 class="mt-3">{{ examen.titre }}</h4>
+
+                    <div class="my-4">
+                        <div style="font-size:4rem;font-weight:800;color:var(--primary)">
+                            {{ resultat.note_sur_20 }}/20
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 rounded" style="background:var(--light)">
+                                <div class="fw-bold fs-5">{{ resultat.score }}</div>
+                                <small class="text-muted">Points obtenus</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded" style="background:var(--light)">
+                                <div class="fw-bold fs-5">
+                                    {% widthratio resultat.temps_pris 60 1 %} min
+                                </div>
+                                <small class="text-muted">Temps utilisé</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded" style="background:var(--light)">
+                                <div class="fw-bold fs-5">{{ examen.duree_minutes }} min</div>
+                                <small class="text-muted">Durée accordée</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="progress mb-4" style="height:20px">
+                        <div class="progress-bar
+                            {% if resultat.note_sur_20 >= 14 %}bg-success
+                            {% elif resultat.note_sur_20 >= 10 %}bg-warning
+                            {% else %}bg-danger{% endif %}"
+                            style="width:{% widthratio resultat.note_sur_20 20 100 %}%">
+                            {{ resultat.note_sur_20 }}/20
+                        </div>
+                    </div>
+
+                    <a href="{% url 'liste_examens' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Retour aux examens
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

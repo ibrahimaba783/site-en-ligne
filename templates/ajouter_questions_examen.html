@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Ajouter des Questions{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-plus-circle me-2"></i>
+                    Ajouter une question — {{ examen.titre }}
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Type de question</label>
+                            <select name="type_question" class="form-select" id="type_question"
+                                    onchange="afficherChamps()">
+                                <option value="qcm">QCM (4 choix)</option>
+                                <option value="vrai_faux">Vrai / Faux</option>
+                                <option value="calcul">Calcul (réponse numérique)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Question</label>
+                            <textarea name="question" class="form-control" rows="3"
+                                      placeholder="Écris la question ici..." required></textarea>
+                        </div>
+
+                        <!-- QCM -->
+                        <div id="champs_qcm">
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Choix A</label>
+                                    <input type="text" name="choix_a" class="form-control"
+                                           placeholder="Choix A">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Choix B</label>
+                                    <input type="text" name="choix_b" class="form-control"
+                                           placeholder="Choix B">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Choix C</label>
+                                    <input type="text" name="choix_c" class="form-control"
+                                           placeholder="Choix C">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Choix D</label>
+                                    <input type="text" name="choix_d" class="form-control"
+                                           placeholder="Choix D">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Bonne réponse</label>
+                                <select name="bonne_reponse" class="form-select">
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- VRAI/FAUX -->
+                        <div id="champs_vrai_faux" style="display:none">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Bonne réponse</label>
+                                <select name="bonne_reponse_vf" class="form-select">
+                                    <option value="Vrai">Vrai</option>
+                                    <option value="Faux">Faux</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- CALCUL -->
+                        <div id="champs_calcul" style="display:none">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Réponse attendue</label>
+                                <input type="text" name="bonne_reponse" class="form-control"
+                                       placeholder="Ex: 42 ou 3.14">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Points</label>
+                            <input type="number" name="points" class="form-control"
+                                   value="2" min="1" max="10">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="fas fa-plus me-2"></i>Ajouter la question
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a href="{% url 'liste_examens' %}" class="btn btn-success w-100 py-2">
+                    <i class="fas fa-check me-2"></i>Terminer l'examen
+                </a>
+            </div>
+        </div>
+
+        <!-- QUESTIONS AJOUTÉES -->
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list me-2"></i>
+                    Questions ajoutées ({{ questions.count }})
+                </div>
+                <div class="card-body p-0">
+                    {% for q in questions %}
+                    <div class="p-3 border-bottom">
+                        <div class="d-flex justify-content-between">
+                            <small class="badge bg-primary">Q{{ forloop.counter }}</small>
+                            <small class="text-muted">{{ q.points }} pts</small>
+                        </div>
+                        <p class="mb-0 mt-1 small">{{ q.question|truncatechars:80 }}</p>
+                        <small class="text-muted">
+                            ✅ {{ q.bonne_reponse }}
+                        </small>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-question-circle fa-2x mb-2"></i>
+                        <p class="small">Aucune question encore.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function afficherChamps() {
+    const type = document.getElementById('type_question').value;
+    document.getElementById('champs_qcm').style.display = type === 'qcm' ? 'block' : 'none';
+    document.getElementById('champs_vrai_faux').style.display = type === 'vrai_faux' ? 'block' : 'none';
+    document.getElementById('champs_calcul').style.display = type === 'calcul' ? 'block' : 'none';
+}
+</script>
+{% endblock %}
